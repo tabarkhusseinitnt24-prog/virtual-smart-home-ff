@@ -1,0 +1,452 @@
+import streamlit as st
+from datetime import datetime
+
+
+st.set_page_config(
+    page_title="Smart Home Dashboard",
+    page_icon="🏠",
+    layout="wide"
+)
+
+rooms = ["Living Room", "Bedroom", "Kitchen"]
+
+defaults = {
+    "ac": False,
+    "temperature": 24,
+    "door": False,
+    "security": True,
+    "humidity": 50,
+    "air_quality": 40,
+    "automation": False,
+    "motion": False,
+    "events": [],
+    "previous_snapshot": None
+}
+
+for key, value in defaults.items():
+    st.session_state.setdefault(key, value)
+
+for room in rooms:
+    st.session_state.setdefault(f"light_{room}", False)
+
+
+
+st.markdown("""
+<style>
+
+.stApp {
+    background-color: #101D2B;
+    color: #F2F6FA;
+}
+
+h1, h2, h3, p, label {
+    color: #F2F6FA !important;
+}
+
+.header-box {
+    background: linear-gradient(120deg, #123F46, #176B68);
+    padding: 30px;
+    border-radius: 18px;
+    margin-bottom: 20px;
+}
+
+.header-box h1 {
+    color: white !important;
+    margin: 0;
+}
+
+.header-box p {
+    color: #D5EEEE !important;
+}
+
+div[data-testid="stMetric"] {
+    background-color: #1B3040;
+    padding: 18px;
+    border-radius: 14px;
+    border: 1px solid #315060;
+}
+
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    background-color: #192C3B;
+    border-radius: 15px;
+}
+
+hr {
+    border-color: #315060;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+st.markdown("""
+<div class="header-box">
+    <h1>🏠 SMART HOME SYSTEM</h1>
+    <p>Virtual Smart Home - IoT Control Dashboard</p>
+</div>
+""", unsafe_allow_html=True)
+
+st.caption("📡 System Mode: Software Simulation")
+
+
+st.divider()
+st.header("🤖 Smart Automation")
+
+col1, col2 = st.columns(2)
+
+with col1:
+    st.toggle(
+        "Enable Smart Automation",
+        key="automation"
+    )
+
+with col2:
+    st.toggle(
+        "Simulate Motion Detection",
+        key="motion"
+    )
+
+if st.session_state.automation:
+
+    st.success("Smart Automation is ENABLED")
+
+    if st.session_state.motion:
+        st.info(
+            "Motion detected: Living Room light is recommended to be ON."
+        )
+    else:
+        st.info(
+            "No motion detected: Living Room light is recommended to be OFF."
+        )
+
+    if st.session_state.temperature >= 28:
+        st.warning(
+            "High temperature: Air Conditioner is recommended to be ON."
+        )
+    else:
+        st.info(
+            "Temperature is comfortable: Air Conditioner is not required."
+        )
+
+else:
+    st.info("Automatic recommendations are disabled.")
+
+
+st.divider()
+st.header("💡 Room Lighting Control")
+
+columns = st.columns(3)
+
+for i, room in enumerate(rooms):
+
+    with columns[i]:
+
+        with st.container(border=True):
+
+            st.subheader(f"🏡 {room}")
+
+            st.toggle(
+                "Light Power",
+                key=f"light_{room}"
+            )
+
+            if st.session_state[f"light_{room}"]:
+                st.success("Light is ON 🟢")
+            else:
+                st.warning("Light is OFF ⚫")
+
+
+
+st.divider()
+st.header("❄️ Climate Control")
+
+col1, col2 = st.columns(2)
+
+with col1:
+
+    st.toggle(
+        "Air Conditioner",
+        key="ac"
+    )
+
+    if st.session_state.ac:
+        st.success("Air Conditioner is ON")
+    else:
+        st.info("Air Conditioner is OFF")
+
+with col2:
+
+    st.slider(
+        "Set Home Temperature (°C)",
+        min_value=16,
+        max_value=35,
+        key="temperature"
+    )
+
+    st.metric(
+        "Current Temperature",
+        f"{st.session_state.temperature} °C"
+    )
+
+st.divider()
+st.header("🔐 Home Security")
+
+col1, col2 = st.columns(2)
+
+with col1:
+
+    st.toggle(
+        "Main Door",
+        key="door"
+    )
+
+    if st.session_state.door:
+        st.warning("Main Door is OPEN")
+    else:
+        st.success("Main Door is CLOSED")
+
+with col2:
+
+    st.toggle(
+        "Security Alarm",
+        key="security"
+    )
+
+    if st.session_state.security:
+        st.success("Security System is ACTIVE")
+    else:
+        st.warning("Security System is DISABLED")
+
+
+st.divider()
+st.header("🌿 Environmental Monitoring")
+
+st.caption("Simulated environmental readings - No physical sensors connected.")
+
+col1, col2 = st.columns(2)
+
+with col1:
+    st.slider(
+        "Humidity (%)",
+        min_value=0,
+        max_value=100,
+        key="humidity"
+    )
+
+with col2:
+    st.slider(
+        "Air Quality Index (AQI)",
+        min_value=0,
+        max_value=200,
+        key="air_quality"
+    )
+
+air_quality = st.session_state.air_quality
+
+if air_quality <= 50:
+    air_status = "Good"
+elif air_quality <= 100:
+    air_status = "Moderate"
+else:
+    air_status = "Poor"
+
+col1, col2, col3 = st.columns(3)
+
+with col1:
+    st.metric(
+        "🌡️ Temperature",
+        f"{st.session_state.temperature} °C"
+    )
+
+with col2:
+    st.metric(
+        "💧 Humidity",
+        f"{st.session_state.humidity} %"
+    )
+
+with col3:
+    st.metric(
+        "🌿 Air Quality",
+        air_status
+    )
+
+
+
+st.divider()
+st.header("🔔 Smart Alerts")
+
+alerts = []
+
+if st.session_state.temperature > 30:
+    alerts.append("High temperature detected!")
+
+if st.session_state.humidity > 70:
+    alerts.append("High humidity detected!")
+
+if air_quality > 100:
+    alerts.append("Poor air quality detected!")
+
+if st.session_state.door and st.session_state.security:
+    alerts.append("Warning: Main door is open while security is active!")
+
+if not st.session_state.security:
+    alerts.append("Security system is disabled.")
+
+if alerts:
+
+    for alert in alerts:
+        st.warning("⚠️ " + alert)
+
+else:
+    st.success("✅ All home conditions are normal.")
+
+# ==================================================
+# 11. ENERGY MONITORING
+# ==================================================
+
+st.divider()
+st.header("⚡ Energy Monitoring")
+
+active_lights = sum(
+    st.session_state[f"light_{room}"]
+    for room in rooms
+)
+
+power_data = {
+    "Living Room": 10 if st.session_state["light_Living Room"] else 0,
+    "Bedroom": 10 if st.session_state["light_Bedroom"] else 0,
+    "Kitchen": 10 if st.session_state["light_Kitchen"] else 0,
+    "Air Conditioner": 100 if st.session_state.ac else 0
+}
+
+power = sum(power_data.values())
+
+col1, col2, col3 = st.columns(3)
+
+with col1:
+    st.metric(
+        "Active Lights",
+        f"{active_lights} / 3"
+    )
+
+with col2:
+    st.metric(
+        "Estimated Power",
+        f"{power} W"
+    )
+
+with col3:
+    st.metric(
+        "Security",
+        "ACTIVE" if st.session_state.security else "OFF"
+    )
+
+st.subheader("📊 Power Consumption by Room")
+
+st.bar_chart(power_data)
+
+st.caption(
+    "Estimated power: Each light = 10 W, Air Conditioner = 100 W."
+)
+
+# ==================================================
+# 12. ACTIVITY HISTORY
+# ==================================================
+
+st.divider()
+st.header("📋 Activity History")
+
+current_snapshot = {
+    "Living Room Light": st.session_state["light_Living Room"],
+    "Bedroom Light": st.session_state["light_Bedroom"],
+    "Kitchen Light": st.session_state["light_Kitchen"],
+    "Air Conditioner": st.session_state.ac,
+    "Main Door": st.session_state.door,
+    "Security Alarm": st.session_state.security,
+    "Temperature": st.session_state.temperature,
+    "Humidity": st.session_state.humidity,
+    "Air Quality AQI": st.session_state.air_quality,
+    "Automation": st.session_state.automation,
+    "Motion Detection": st.session_state.motion
+}
+
+previous = st.session_state.previous_snapshot
+
+if previous is not None:
+
+    for item, value in current_snapshot.items():
+
+        if previous[item] != value:
+
+            event = {
+                "Time": datetime.now().strftime("%H:%M:%S"),
+                "Device": item,
+                "New Status": str(value)
+            }
+
+            st.session_state.events.insert(0, event)
+
+st.session_state.previous_snapshot = current_snapshot.copy()
+
+if st.session_state.events:
+
+    st.dataframe(
+        st.session_state.events,
+        use_container_width=True,
+        hide_index=True
+    )
+
+else:
+    st.info("No activities recorded yet.")
+
+if st.button("🗑️ Clear Activity History"):
+
+    st.session_state.events = []
+    st.rerun()
+
+# ==================================================
+# 13. SYSTEM SUMMARY
+# ==================================================
+
+st.divider()
+st.header("📌 System Summary")
+
+col1, col2, col3, col4 = st.columns(4)
+
+with col1:
+    st.metric(
+        "Total Rooms",
+        "3"
+    )
+
+with col2:
+    st.metric(
+        "Active Devices",
+        active_lights + int(st.session_state.ac)
+    )
+
+with col3:
+    st.metric(
+        "Door Status",
+        "OPEN" if st.session_state.door else "CLOSED"
+    )
+
+with col4:
+    st.metric(
+        "Automation",
+        "ON" if st.session_state.automation else "OFF"
+    )
+
+# ==================================================
+# 14. FOOTER
+# ==================================================
+
+st.divider()
+
+st.markdown("""
+<center>
+    <p>🏠 Virtual Smart Home System</p>
+    <p>Internet of Things (IoT) Practical Project</p>
+    <p>Developed using Python and Streamlit</p>
+    <p>Software Simulation - No Physical Hardware Connected</p>
+</center>
+""", unsafe_allow_html=True)
